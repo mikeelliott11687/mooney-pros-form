@@ -436,6 +436,15 @@ form.addEventListener('submit', async (e) => {
     const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
     const pdfForm = pdfDoc.getForm();
 
+    // The PDF template caps every text field at 100 characters, and pdf-lib
+    // throws "Attempted to set text with length=N ..."
+    // for longer entries (for example a long Notes / Training Goals). Remove the cap.
+    pdfForm.getFields().forEach(function (field) {
+      if (field instanceof PDFLib.PDFTextField && typeof field.setMaxLength === 'function') {
+        try { if (field.getMaxLength() != null) field.setMaxLength(undefined); } catch (ignore) {}
+      }
+    });
+
     pdfForm.getTextField('client_name').setText(val('client_name'));
     pdfForm.getTextField('phone').setText(val('phone'));
     pdfForm.getTextField('email').setText(val('email'));
